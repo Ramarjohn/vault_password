@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  vault-db:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: vault
+      MYSQL_USER: root
+      MYSQL_PASSWORD: geazy1234
+      MYSQL_ROOT_PASSWORD: geazy1234
+    volumes:
+      - vault_db_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+
+  vault-web:
+    build:
+      context: .
+      dockerfile: vault_backend/Dockerfile
+    environment:
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: "*"
+      DB_ENGINE: django.db.backends.mysql
+      DB_NAME: vault
+      DB_USER: root
+      DB_PASSWORD: geazy1234
+      DB_HOST: localhost
+      DB_PORT: "3306"
+      VAULT_ENCRYPTION_KEY: "CHANGE_ME"
+      AUDIT_LOG_SECRET: "CHANGE_ME"
+      ACCESS_REQUEST_DEFAULT_EXPIRY_HOURS: "24"
+    depends_on:
+      - vault-db
+    ports:
+      - "8001:8000"
+    command: >
+      bash -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+
+volumes:
+  vault_db_data:
